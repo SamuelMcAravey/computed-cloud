@@ -17,6 +17,8 @@ The site is opinionated on purpose. It is a content-first Astro project for prac
 - React 19
 - Tailwind CSS 4
 - Cloudflare Workers static asset deployment
+- Locally bundled fonts through the Astro Fonts API
+- Astro-generated Content Security Policy
 - Pagefind for local search
 - Mermaid and Expressive Code for diagrams and code presentation
 
@@ -136,6 +138,33 @@ requested time by the workflow queue time plus the Cloudflare build time.
 
 `draft: true` still overrides `publishAt`. For a local preview of drafts and
 future content, run the development server with `PUBLIC_SHOW_DRAFTS=true`.
+
+## Fonts and browser security
+
+Inter, Space Grotesk, and IBM Plex Mono are installed from pinned Fontsource
+packages and emitted as site-owned WOFF2 assets by Astro. Visitors do not make
+requests to Google Fonts or another font CDN.
+
+Astro generates a Content Security Policy for every HTML page. Inline scripts
+and style elements are build-time hashed. Inline style attributes remain
+allowed because several interactive tools set layout values dynamically.
+Browser tools may connect to HTTPS endpoints because DNS lookup, public IP,
+HTTP ping, and Cloud Init imports are explicit user-facing features.
+
+Google Tag Manager is not included. For analytics, enable Cloudflare Web
+Analytics with automatic setup for `computedcloud.com`. The CSP permits the
+Cloudflare beacon script and same-origin `/cdn-cgi/rum` submissions without
+placing a site token in this repository.
+
+## Build environment
+
+Astro 7.4 requires Node.js 22.22.0 or newer. The repository pins that minimum in
+`package.json` and `.node-version`.
+
+Use `npm run build:timings` when diagnosing build performance. The Cloud Init
+page currently resolves APT signing keys during normal builds. Set
+`SKIP_APT_KEY_FETCH=true` only for an offline diagnostic build; preset keys will
+be empty in that output and must not be deployed as the production site.
 
 ## Conventions
 
