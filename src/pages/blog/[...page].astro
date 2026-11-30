@@ -5,11 +5,11 @@ import PostCard from "@components/PostCard.astro";
 import StartHereCallout from "@components/StartHereCallout.astro";
 import { getCollection } from "astro:content";
 import { POSTS_PER_PAGE } from "../../consts";
-import { byNewest, getPostSlug, includeDrafts } from "../../utils/blog";
+import { byNewest, getPostSlug, isPostPublished } from "../../utils/blog";
 
 export async function getStaticPaths({ paginate }) {
   const posts = (await getCollection("blog"))
-    .filter((post) => includeDrafts || !post.data.draft)
+    .filter(isPostPublished)
     .sort(byNewest);
 
   return paginate(posts, { pageSize: POSTS_PER_PAGE });

@@ -1,11 +1,11 @@
 ---
 import PostLayout from "@layouts/PostLayout.astro";
-import { getCollection } from "astro:content";
-import { byNewest, getPostSlug, includeDrafts } from "../../utils/blog";
+import { getCollection, render } from "astro:content";
+import { byNewest, getPostSlug, isPostPublished } from "../../utils/blog";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
-    .filter((post) => includeDrafts || !post.data.draft)
+    .filter(isPostPublished)
     .sort(byNewest);
 
   return posts.map((post, index) => {
@@ -32,7 +32,7 @@ export async function getStaticPaths() {
 }
 
 const { post, newer, older } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
 const slug = getPostSlug(post);
 ---
 

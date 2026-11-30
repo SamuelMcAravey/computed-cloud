@@ -2,11 +2,9 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import TagChip from "@components/TagChip.astro";
 import { getCollection } from "astro:content";
-import { includeDrafts, normalizeTag } from "../../utils/blog";
+import { isPostPublished, normalizeTag } from "../../utils/blog";
 
-const posts = (await getCollection("blog")).filter(
-  (post) => includeDrafts || !post.data.draft
-);
+const posts = (await getCollection("blog")).filter(isPostPublished);
 
 const tagMap = new Map<string, { label: string; count: number }>();
 

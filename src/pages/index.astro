@@ -5,11 +5,11 @@ import PostCard from "@components/PostCard.astro";
 import StartHereCallout from "@components/StartHereCallout.astro";
 import { getCollection } from "astro:content";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { byNewest, getPostSlug, includeDrafts } from "../utils/blog";
+import { byNewest, getPostSlug, isPostPublished } from "../utils/blog";
 import { flattenNotes, getNoteHref } from "../utils/notes";
 
 const posts = (await getCollection("blog"))
-  .filter((post) => includeDrafts || !post.data.draft)
+  .filter(isPostPublished)
   .sort(byNewest)
   .slice(0, 5);
 const notes = flattenNotes(await getCollection("notes")).slice(0, 3);

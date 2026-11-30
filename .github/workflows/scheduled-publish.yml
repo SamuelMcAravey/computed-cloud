@@ -1,0 +1,24 @@
+name: Scheduled publish
+
+on:
+  schedule:
+    # Rebuild near the start of every hour so due content becomes public.
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-build:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger Cloudflare build
+        if: ${{ env.DEPLOY_HOOK_URL != '' }}
+        run: curl --fail --show-error --silent --request POST "$DEPLOY_HOOK_URL"
+
+      - name: Report missing deploy hook
+        if: ${{ env.DEPLOY_HOOK_URL == '' }}
+        run: echo "CLOUDFLARE_DEPLOY_HOOK_URL is not configured; no build was triggered."

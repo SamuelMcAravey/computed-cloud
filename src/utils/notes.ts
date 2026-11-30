@@ -1,4 +1,5 @@
 import type { CollectionEntry } from "astro:content";
+import { includeUnpublished, isPublishTimeReached } from "./publishing";
 
 export interface SiteNoteLink {
   label: string;
@@ -14,6 +15,7 @@ export interface SiteNote {
   tags: string[];
   context?: string;
   published: string;
+  publishAt?: Date;
   links: SiteNoteLink[];
 }
 
@@ -28,6 +30,9 @@ const normalizeNoteSlug = (value: string): string =>
 export const flattenNotes = (entries: CollectionEntry<"notes">[]): SiteNote[] =>
   entries
     .flatMap((entry) => entry.data.entries)
+    .filter(
+      (note) => includeUnpublished || isPublishTimeReached(note.publishAt),
+    )
     .sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
 
 export const getNoteAnchor = (note: Pick<SiteNote, "id">): string => note.id;

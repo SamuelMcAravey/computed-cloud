@@ -13,10 +13,12 @@ The site is opinionated on purpose. It is a content-first Astro project for prac
 
 ## Stack
 
-- Astro 5
+- Astro 7
 - React 19
 - Tailwind CSS 4
-- Cloudflare adapter for deployment
+- Cloudflare Workers static asset deployment
+- Locally bundled fonts through the Astro Fonts API
+- Astro-generated Content Security Policy
 - Pagefind for local search
 - Mermaid and Expressive Code for diagrams and code presentation
 
@@ -24,7 +26,7 @@ The site is opinionated on purpose. It is a content-first Astro project for prac
 
 Prerequisites:
 
-- Node.js 18+
+- Node.js 22.23.4+
 - npm
 
 Install and run locally:
@@ -114,7 +116,55 @@ This repo has a few lightweight scripts for keeping posts consistent:
 
 ## Deployment
 
-The site is built with `npm run build` and deployed through Cloudflare using the Astro Cloudflare adapter. The current production URL is [computedcloud.com](https://computedcloud.com).
+The site is built with `npm run build` and deployed as static assets through Cloudflare Workers. The current production URL is [computedcloud.com](https://computedcloud.com).
+
+## Scheduled publishing
+
+Blog posts and site notes can be merged before they should be public. Add an
+ISO 8601 `publishAt` value with an explicit UTC offset. The production build
+omits scheduled content from direct routes, archives, tags, RSS, search, and
+the portfolio until that time has passed.
+
+```yaml
+pubDate: 2026-12-07
+publishAt: 2026-12-07T08:00:00-07:00
+draft: false
+```
+
+The `Scheduled publish` GitHub Actions workflow asks Cloudflare to rebuild near
+the start of each hour. Configure a Cloudflare Workers Builds deploy hook as the
+`CLOUDFLARE_DEPLOY_HOOK_URL` GitHub Actions secret. Publication can lag the
+requested time by the workflow queue time plus the Cloudflare build time.
+
+`draft: true` still overrides `publishAt`. For a local preview of drafts and
+future content, run the development server with `PUBLIC_SHOW_DRAFTS=true`.
+
+## Fonts and browser security
+
+Inter, Space Grotesk, and IBM Plex Mono are installed from pinned Fontsource
+packages and emitted as site-owned WOFF2 assets by Astro. Visitors do not make
+requests to Google Fonts or another font CDN.
+
+Astro generates a Content Security Policy for every HTML page. Inline scripts
+and style elements are build-time hashed. Inline style attributes remain
+allowed because several interactive tools set layout values dynamically.
+Browser tools may connect to HTTPS endpoints because DNS lookup, public IP,
+HTTP ping, and Cloud Init imports are explicit user-facing features.
+
+Google Tag Manager is not included. For analytics, enable Cloudflare Web
+Analytics with automatic setup for `computedcloud.com`. The CSP permits the
+Cloudflare beacon script and same-origin `/cdn-cgi/rum` submissions without
+placing a site token in this repository.
+
+## Build environment
+
+Astro 7.4 requires Node.js 22.23.4 or newer. The repository pins that minimum in
+`package.json` and `.node-version`.
+
+Use `npm run build:timings` when diagnosing build performance. The Cloud Init
+page currently resolves APT signing keys during normal builds. Set
+`SKIP_APT_KEY_FETCH=true` only for an offline diagnostic build; preset keys will
+be empty in that output and must not be deployed as the production site.
 
 ## Conventions
 

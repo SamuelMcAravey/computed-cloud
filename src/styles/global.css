@@ -11,9 +11,9 @@
   --cc-primaryHover: 29 78 216;
   --cc-accent: 20 184 166;
   --cc-codeAccent: 124 58 237;
-  --cc-font-heading: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --cc-font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --cc-font-mono: "IBM Plex Mono", "Cascadia Mono", "Fira Code", monospace;
+  --cc-font-heading: var(--font-space-grotesk);
+  --cc-font-sans: var(--font-inter);
+  --cc-font-mono: var(--font-ibm-plex-mono);
 }
 
 .dark {

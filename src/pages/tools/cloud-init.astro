@@ -309,9 +309,13 @@ const APT_KEY_MATRIX = [
   },
 ];
 
+const skipAptKeyFetch = process.env.SKIP_APT_KEY_FETCH === "true";
+
 const aptKeyPresets = await Promise.all(
   APT_KEY_MATRIX.map(async (preset) => {
-    if (!preset.url) return { ...preset, key: "", keyB64: "", keyIsBinary: false };
+    if (!preset.url || skipAptKeyFetch) {
+      return { ...preset, key: "", keyB64: "", keyIsBinary: false };
+    }
     try {
       const response = await fetch(preset.url);
       if (!response.ok) return { ...preset, key: "", keyB64: "", keyIsBinary: false };

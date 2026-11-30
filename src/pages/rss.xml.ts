@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../consts";
-import { byNewest, getPostSlug, includeDrafts } from "../utils/blog";
+import { byNewest, getPostSlug, isPostPublished } from "../utils/blog";
 
 const getImageType = (url: string): string | undefined => {
   if (url.endsWith(".png")) return "image/png";
@@ -12,7 +12,7 @@ const getImageType = (url: string): string | undefined => {
 
 export async function GET() {
   const posts = (await getCollection("blog"))
-    .filter((post) => includeDrafts || !post.data.draft)
+    .filter(isPostPublished)
     .sort(byNewest);
 
   return rss({
