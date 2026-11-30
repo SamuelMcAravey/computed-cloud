@@ -26,7 +26,7 @@ The site is opinionated on purpose. It is a content-first Astro project for prac
 
 Prerequisites:
 
-- Node.js 18+
+- Node.js 22.23.4+
 - npm
 
 Install and run locally:
@@ -158,7 +158,7 @@ placing a site token in this repository.
 
 ## Build environment
 
-Astro 7.4 requires Node.js 22.22.0 or newer. The repository pins that minimum in
+Astro 7.4 requires Node.js 22.23.4 or newer. The repository pins that minimum in
 `package.json` and `.node-version`.
 
 Use `npm run build:timings` when diagnosing build performance. The Cloud Init
