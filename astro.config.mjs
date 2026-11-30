@@ -130,11 +130,27 @@ export default defineConfig({
         "worker-src 'self' blob:",
       ],
       scriptDirective: {
-        resources: ["'self'", "https://static.cloudflareinsights.com"],
+        resources: [
+          "'self'",
+          "https://static.cloudflareinsights.com",
+          // Expressive Code emits these fixed enhancement modules inline.
+          "'sha256-/L6oJt5JEP742F9EMuJPFRv8oiyzegAkc3eu2ttsxYY='",
+          "'sha256-MmK3JCCe2/4XkemJMv68I+onhvH3caMCNZx0VcPtT6o='",
+        ],
       },
       styleDirective: {
         resources: [
           { resource: "'self'", kind: "element" },
+          {
+            // astro-mermaid injects this fixed stylesheet at runtime.
+            resource: "'sha256-HML5mmlTXRKatCHfJVIHuU1sdIz4wzfnMthYpDehy8s='",
+            kind: "element",
+          },
+          {
+            // Expressive Code emits this fixed stylesheet inline.
+            resource: "'sha256-gpHnxPahT0FM9rm1b/rnyrMtIKSALyE9CJMxC+185Mk='",
+            kind: "element",
+          },
           { resource: "'unsafe-inline'", kind: "attribute" },
         ],
       },

@@ -84,9 +84,7 @@ const showStartHerePrompt =
 ---
 
 <BaseLayout title={title} description={description} ogType="article" ogImage={heroImage}>
-  <script type="application/ld+json" is:inline>
-    {JSON.stringify(jsonLd)}
-  </script>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
   <article>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <a class="cc-backlink text-xs uppercase tracking-wide text-muted no-underline" href="/blog">
