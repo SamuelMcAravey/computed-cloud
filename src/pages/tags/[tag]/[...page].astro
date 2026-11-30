@@ -4,12 +4,10 @@ import Pagination from "@components/Pagination.astro";
 import PostCard from "@components/PostCard.astro";
 import { getCollection } from "astro:content";
 import { POSTS_PER_PAGE } from "../../../consts";
-import { byNewest, getPostSlug, includeDrafts, normalizeTag } from "../../../utils/blog";
+import { byNewest, getPostSlug, isPostPublished, normalizeTag } from "../../../utils/blog";
 
 export async function getStaticPaths({ paginate }) {
-  const posts = (await getCollection("blog")).filter(
-    (post) => includeDrafts || !post.data.draft
-  );
+  const posts = (await getCollection("blog")).filter(isPostPublished);
 
   const tagMap = new Map<string, { label: string; posts: typeof posts }>();
 

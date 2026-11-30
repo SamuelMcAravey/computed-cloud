@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { getPostSlug } from "../utils/blog";
+import { getPostSlug, isPostPublished } from "../utils/blog";
 import {
   portfolioCaseStudies,
   portfolioFocusAreas,
@@ -12,7 +12,7 @@ import {
   portfolioWritingSlugs,
 } from "../data/portfolio";
 
-const posts = await getCollection("blog");
+const posts = (await getCollection("blog")).filter(isPostPublished);
 const postsBySlug = new Map(posts.map((post) => [getPostSlug(post), post]));
 const featuredPosts = portfolioWritingSlugs
   .map((slug) => postsBySlug.get(slug))

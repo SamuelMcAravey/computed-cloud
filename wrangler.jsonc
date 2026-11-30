@@ -1,17 +1,7 @@
 {
-  "main": "dist/_worker.js/index.js",
   "name": "computed-cloud",
-  // Update to today's date
-  "compatibility_date": "2026-01-02",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
+  "compatibility_date": "2026-11-30",
   "assets": {
-    "binding": "ASSETS",
     "directory": "./dist"
-  },
-  "observability": {
-    "enabled": true
   }
 }

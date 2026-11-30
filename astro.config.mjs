@@ -2,8 +2,7 @@
 import { defineConfig } from "astro/config";
 import { execSync } from "node:child_process";
 import tailwindcss from "@tailwindcss/vite";
-import cloudflare from "@astrojs/cloudflare";
-import robotsTxt from "astro-robots-txt";
+import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import expressiveCode from "astro-expressive-code";
 import mermaid from "astro-mermaid";
@@ -41,13 +40,8 @@ const buildSha = (() => {
 // https://astro.build/config
 export default defineConfig({
   site: "https://computedcloud.com",
-  adapter: cloudflare(),
-  imageService: "compile",
-  image: {
-    service: {
-      entrypoint: "astro/assets/services/compile",
-    },
-  },
+  // Preserve Astro 6 and earlier whitespace behavior while moving to Astro 7.
+  compressHTML: true,
   vite: {
     define: {
       "import.meta.env.PUBLIC_BUILD_SHA": JSON.stringify(buildSha),
@@ -55,7 +49,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [
-    robotsTxt(),
     sitemap({
       filter: (page) => !SITEMAP_EXCLUDED_PATHS.has(new URL(page).pathname),
     }),
@@ -67,15 +60,17 @@ export default defineConfig({
     pagefind(),
   ],
   markdown: {
-    remarkPlugins: [remarkGfm, remarkDirective, remarkCallouts],
-    rehypePlugins: [
-      [
-        rehypeImageFigure,
-        {
-          missingImage: USE_MISSING_IMAGE_PLACEHOLDER ? "placeholder" : "remove",
-          placeholderSrc: MISSING_IMAGE_PLACEHOLDER_SRC,
-        },
+    processor: unified({
+      remarkPlugins: [remarkGfm, remarkDirective, remarkCallouts],
+      rehypePlugins: [
+        [
+          rehypeImageFigure,
+          {
+            missingImage: USE_MISSING_IMAGE_PLACEHOLDER ? "placeholder" : "remove",
+            placeholderSrc: MISSING_IMAGE_PLACEHOLDER_SRC,
+          },
+        ],
       ],
-    ],
+    }),
   },
 });

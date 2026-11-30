@@ -13,10 +13,10 @@ The site is opinionated on purpose. It is a content-first Astro project for prac
 
 ## Stack
 
-- Astro 5
+- Astro 7
 - React 19
 - Tailwind CSS 4
-- Cloudflare adapter for deployment
+- Cloudflare Workers static asset deployment
 - Pagefind for local search
 - Mermaid and Expressive Code for diagrams and code presentation
 
@@ -114,7 +114,28 @@ This repo has a few lightweight scripts for keeping posts consistent:
 
 ## Deployment
 
-The site is built with `npm run build` and deployed through Cloudflare using the Astro Cloudflare adapter. The current production URL is [computedcloud.com](https://computedcloud.com).
+The site is built with `npm run build` and deployed as static assets through Cloudflare Workers. The current production URL is [computedcloud.com](https://computedcloud.com).
+
+## Scheduled publishing
+
+Blog posts and site notes can be merged before they should be public. Add an
+ISO 8601 `publishAt` value with an explicit UTC offset. The production build
+omits scheduled content from direct routes, archives, tags, RSS, search, and
+the portfolio until that time has passed.
+
+```yaml
+pubDate: 2026-12-07
+publishAt: 2026-12-07T08:00:00-07:00
+draft: false
+```
+
+The `Scheduled publish` GitHub Actions workflow asks Cloudflare to rebuild near
+the start of each hour. Configure a Cloudflare Workers Builds deploy hook as the
+`CLOUDFLARE_DEPLOY_HOOK_URL` GitHub Actions secret. Publication can lag the
+requested time by the workflow queue time plus the Cloudflare build time.
+
+`draft: true` still overrides `publishAt`. For a local preview of drafts and
+future content, run the development server with `PUBLIC_SHOW_DRAFTS=true`.
 
 ## Conventions
 

@@ -57,6 +57,7 @@ still worth keeping public.
 - `tags`: small controlled vocabulary, not hashtags
 - `context`: where or when the note belongs, for example `Pearl Bakery, 2020-2023`
 - `published`: when the note was added to the site
+- `publishAt`: optional ISO 8601 date and time for scheduled publication; include a UTC offset
 - `links`: optional related links
 - Keep links short and cap them at two per note
 - Direct note pages resolve to `/notes/<permalink>`

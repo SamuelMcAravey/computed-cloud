@@ -1,7 +1,7 @@
 # AGENTS
 
 ## Project overview
-- Astro 5 + React 19 + Tailwind CSS 4 template for small-business sites.
+- Astro 7 + React 19 + Tailwind CSS 4 template for small-business sites.
 - Canonical routes: `/`, `/services`, `/about`, `/contact` (Astro pages in `src/pages`).
 - Single active site config lives in `src/data/site.ts` (points at a template + theme).
 - Template presets live in `src/data/site.<template>.ts` (agency/saas/consulting/trades/retail/fintech).
@@ -189,6 +189,7 @@ Use this shape (include `draft: true` unless explicitly told to publish):
 title: "..."
 description: "..."
 pubDate: 2026-01-14
+publishAt: 2026-01-14T08:00:00-07:00 # optional; omit for immediate publication
 updatedDate: 2026-01-14 # optional
 tags: ["...", "..."]
 draft: true
