@@ -331,6 +331,11 @@ const aptKeyPresets = await Promise.all(
     }
   })
 );
+
+const aptKeyPresetsBase64 = Buffer.from(
+  JSON.stringify(aptKeyPresets),
+  "utf8"
+).toString("base64");
 ---
 
 <BaseLayout title="Cloud-init Generator" description="Generate cloud-init YAML in the browser." data-pagefind-ignore="all">
@@ -994,8 +999,8 @@ const aptKeyPresets = await Promise.all(
     </aside>
   </section>
 
-  <script is:inline set:html={`window.__APT_KEY_PRESETS__ = ${JSON.stringify(aptKeyPresets)};`}></script>
-  <script is:inline>
+  <div id="apt-key-presets" data-value={aptKeyPresetsBase64} hidden></div>
+  <script>
     const PACKAGE_OPTIONS = [
       "git",
       "curl",
@@ -1030,7 +1035,17 @@ const aptKeyPresets = await Promise.all(
       "tailscale",
     ];
 
-    const APT_KEY_PRESETS = window.__APT_KEY_PRESETS__ || [];
+    const aptKeyPresetsElement = document.querySelector("#apt-key-presets");
+    const APT_KEY_PRESETS = (() => {
+      try {
+        const encoded = aptKeyPresetsElement?.getAttribute("data-value") ?? "";
+        if (!encoded) return [];
+        const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return [];
+      }
+    })();
 
     const createEmptyState = () => ({
       general: {

@@ -10,8 +10,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/check-csp.mjs",
     "build:timings": "astro build --timings",
+    "check:csp": "node scripts/check-csp.mjs",
     "preview": "astro preview",
     "a11y": "node scripts/a11y-check.mjs",
     "note:new": "node scripts/new-note.mjs",

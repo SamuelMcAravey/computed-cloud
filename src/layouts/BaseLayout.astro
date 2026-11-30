@@ -68,7 +68,7 @@ const ogImageUrl = ogImage && SITE_URL ? new URL(ogImage, SITE_URL).toString() :
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={metaDescription} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
-    <script is:inline>
+    <script>
       {`(() => {
   const storageKey = "cc-theme";
   const stored = localStorage.getItem(storageKey);
@@ -112,7 +112,7 @@ const ogImageUrl = ogImage && SITE_URL ? new URL(ogImage, SITE_URL).toString() :
       <button class="cc-lightbox-close" type="button" aria-label="Close image">×</button>
       <img class="cc-lightbox-image" alt="" />
     </div>
-    <script is:inline>
+    <script>
       (() => {
   const toggle = document.querySelector("[data-theme-toggle]");
   if (toggle) {
