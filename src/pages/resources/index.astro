@@ -1,0 +1,67 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { snippetResources } from "../../data/resources";
+---
+
+<BaseLayout
+  title="Resources"
+  description="Practical tools, code snippets, templates, and references for production engineering work."
+>
+  <section class="space-y-4">
+    <p class="text-xs uppercase tracking-wide text-muted">Resources</p>
+    <h1 class="font-heading text-4xl font-semibold text-text">Resources</h1>
+    <p class="max-w-3xl text-lg leading-8 text-muted">
+      Small, reusable pieces for production work. Use the interactive tools, fill in a code
+      template, or copy a complete reference without rebuilding it from scratch.
+    </p>
+  </section>
+
+  <section class="mt-10 grid gap-5 md:grid-cols-2">
+    <a class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary" href="/tools">
+      <p class="text-xs uppercase tracking-wide text-muted">Tools</p>
+      <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
+        In-browser engineering tools
+      </h2>
+      <p class="mt-3 text-sm leading-6 text-muted">
+        Format, compare, convert, inspect, and generate common values without sending the input to an application server.
+      </p>
+    </a>
+
+    <a class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary" href="/resources/natural-writing-guardrails">
+      <p class="text-xs uppercase tracking-wide text-muted">Template</p>
+      <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
+        Natural writing guardrails
+      </h2>
+      <p class="mt-3 text-sm leading-6 text-muted">
+        A complete Markdown guide for reducing generic language and common AI writing patterns.
+      </p>
+    </a>
+  </section>
+
+  <section class="mt-12 space-y-5">
+    <div>
+      <p class="text-xs uppercase tracking-wide text-muted">Parameterized snippets</p>
+      <h2 class="mt-2 font-heading text-3xl font-semibold text-text">Fill in the inputs, then copy the result</h2>
+    </div>
+    <div class="grid gap-5 md:grid-cols-2">
+      {snippetResources.map((resource) => (
+        <a
+          class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary"
+          href={`/resources/${resource.slug}`}
+        >
+          <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span>{resource.category}</span>
+            <span aria-hidden="true">/</span>
+            <span>{resource.languageLabel}</span>
+            <span aria-hidden="true">/</span>
+            <span>{resource.safety}</span>
+          </div>
+          <h3 class="mt-3 font-heading text-xl font-semibold text-text group-hover:text-primary">
+            {resource.title}
+          </h3>
+          <p class="mt-3 text-sm leading-6 text-muted">{resource.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
