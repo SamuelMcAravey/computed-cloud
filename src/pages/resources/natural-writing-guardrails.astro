@@ -1,0 +1,25 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import CopyTextResource from "@components/resources/CopyTextResource.astro";
+import guide from "../../../LLM_Natural_Writing_Guide.md?raw";
+---
+
+<BaseLayout
+  title="Natural writing guardrails"
+  description="Copyable Markdown guardrails for direct, grounded writing without common AI patterns."
+>
+  <article class="space-y-8">
+    <header class="space-y-4">
+      <a class="text-sm text-muted underline decoration-accent/50 underline-offset-4 hover:text-text" href="/resources">
+        Resources
+      </a>
+      <p class="text-xs uppercase tracking-wide text-muted">Writing template</p>
+      <h1 class="font-heading text-4xl font-semibold text-text">Natural writing guardrails</h1>
+      <p class="max-w-3xl text-lg leading-8 text-muted">
+        A reusable instruction block for producing specific, plainspoken text without generic significance claims or stock AI phrasing.
+      </p>
+    </header>
+
+    <CopyTextResource content={guide} label="Markdown" />
+  </article>
+</BaseLayout>
