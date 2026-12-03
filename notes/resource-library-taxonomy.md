@@ -40,6 +40,15 @@ The Resources page filters by type, language, safety, and indexed title/summary/
 
 Safety labels are guidance, not a sandbox. Generated code is never executed by the site. Visitors still need to review the target, identity, permissions, and generated output.
 
+## Parameterized snippet conventions
+
+- Use single-line inputs for names and bounded scalar values. Use multiline inputs for queries, predicates, update expressions, and other code fragments that need review in context.
+- Quote SQL identifiers separately from SQL string literals. Comma-separated identifier lists are bracket-quoted one identifier at a time.
+- Quote PowerShell and POSIX shell strings according to the target language.
+- Use optional template blocks only when an empty value has a clear meaning, such as omitting an aggregate comparison.
+- Keep fixed command choices in the resource definition instead of accepting an arbitrary executable verb.
+- Prefer a visible preview guard for mutating SQL so copied output cannot change data until the visitor intentionally removes it.
+
 ## Public and private boundary
 
 Public resources may contain product-neutral patterns, reviewed vendor documentation, and intentionally published examples. Customer-specific schema, credentials, business rules, internal host names, private operation packs, and private knowledge bundles stay out of the repository.
