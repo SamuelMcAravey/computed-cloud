@@ -52,6 +52,17 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
                   </option>
                 ))}
               </select>
+            ) : parameter.type === "multiline" ? (
+              <textarea
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="min-h-28 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder={parameter.placeholder}
+                required={parameter.required}
+                autocomplete="off"
+                spellcheck="false"
+              >{parameter.defaultValue ?? ""}</textarea>
             ) : (
               <input
                 id={`${resource.slug}-${parameter.id}`}
@@ -140,7 +151,7 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
           const input = form.elements.namedItem(parameter.id);
           return [
             parameter.id,
-            input instanceof HTMLInputElement || input instanceof HTMLSelectElement
+            input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement
               ? input.value
               : "",
           ];
@@ -162,7 +173,7 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
       window.setTimeout(() => {
         for (const parameter of resource.parameters) {
           const input = form.elements.namedItem(parameter.id);
-          if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) {
+          if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement) {
             input.value = defaults[parameter.id] ?? "";
           }
         }
