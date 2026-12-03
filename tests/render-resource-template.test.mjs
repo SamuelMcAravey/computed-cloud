@@ -63,6 +63,54 @@ test("removes invalid integer input from generated output", () => {
   assert.equal(result, "SELECT TOP () 1;");
 });
 
+test("quotes multipart SQL identifiers and identifier lists", () => {
+  const result = renderResourceTemplate(
+    "SELECT {{columns}} FROM {{tableName}};",
+    [
+      { id: "columns", label: "Columns", escape: "sql-identifier-list" },
+      { id: "tableName", label: "Table", escape: "sql-identifier" },
+    ],
+    { columns: "Company, Record]Id", tableName: "reporting.Import Rows" },
+  );
+
+  assert.equal(
+    result,
+    "SELECT [Company], [Record]]Id] FROM [reporting].[Import Rows];",
+  );
+});
+
+test("renders truthy and exact-value conditional blocks", () => {
+  const template = [
+    "start",
+    "{{#if filter}}WHERE {{filter}}{{/if}}",
+    "{{#if mode:full}}details{{/if}}",
+    "end",
+  ].join("\n");
+  const conditionParameters = [
+    { id: "filter", label: "Filter" },
+    { id: "mode", label: "Mode", defaultValue: "full" },
+  ];
+
+  assert.equal(
+    renderResourceTemplate(template, conditionParameters, { filter: "Id > 10" }),
+    "start\nWHERE Id > 10\ndetails\nend",
+  );
+  assert.equal(
+    renderResourceTemplate(template, conditionParameters, { filter: "", mode: "summary" }),
+    "start\n\n\nend",
+  );
+});
+
+test("escapes POSIX shell single-quoted values", () => {
+  const result = renderResourceTemplate(
+    "git show '{{revision}}'",
+    [{ id: "revision", label: "Revision", escape: "shell-single-quoted" }],
+    { revision: "sam's-work" },
+  );
+
+  assert.equal(result, "git show 'sam'\"'\"'s-work'");
+});
+
 test("leaves undeclared tokens visible", () => {
   const result = renderResourceTemplate("SELECT '{{unknown}}';", parameters, {});
   assert.equal(result, "SELECT '{{unknown}}';");
