@@ -26,7 +26,7 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
     <form data-snippet-form class="rounded-2xl border border-border bg-surface/90 p-5 shadow-sm">
       <div class="space-y-1">
         <h2 class="font-heading text-xl font-semibold text-text">Parameters</h2>
-        <p class="text-sm text-muted">Change a value to update the SQL preview.</p>
+        <p class="text-sm text-muted">Change a value to update the generated output.</p>
       </div>
 
       <div class="mt-5 space-y-5">
@@ -35,20 +35,37 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
             <label class="block text-sm font-medium text-text" for={`${resource.slug}-${parameter.id}`}>
               {parameter.label}
               {parameter.required && <span class="text-muted"> *</span>}
+              {parameter.sensitive && <span class="ml-2 text-xs font-normal text-muted">Sensitive</span>}
             </label>
             {parameter.description && <p class="text-xs leading-5 text-muted">{parameter.description}</p>}
-            <input
-              id={`${resource.slug}-${parameter.id}`}
-              name={parameter.id}
-              data-snippet-parameter={parameter.id}
-              class="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              type={parameter.type === "integer" ? "number" : "text"}
-              value={parameter.defaultValue ?? ""}
-              placeholder={parameter.placeholder}
-              required={parameter.required}
-              autocomplete="off"
-              spellcheck="false"
-            />
+            {parameter.options ? (
+              <select
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                required={parameter.required}
+              >
+                {parameter.options.map((option) => (
+                  <option value={option.value} selected={option.value === parameter.defaultValue}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                type={parameter.type === "integer" ? "number" : "text"}
+                value={parameter.defaultValue ?? ""}
+                placeholder={parameter.placeholder}
+                required={parameter.required}
+                autocomplete="off"
+                spellcheck="false"
+              />
+            )}
           </div>
         ))}
       </div>
@@ -66,7 +83,7 @@ const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-xs uppercase tracking-wide text-muted">Generated output</p>
-          <p class="mt-1 text-sm text-muted">Review the target and query before running it.</p>
+          <p class="mt-1 text-sm text-muted">Review the target and command before running it.</p>
         </div>
         <button
           data-snippet-copy

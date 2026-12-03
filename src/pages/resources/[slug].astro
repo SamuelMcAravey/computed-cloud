@@ -28,8 +28,13 @@ const { resource } = Astro.props as { resource: SnippetResource };
       <h1 class="font-heading text-4xl font-semibold text-text">{resource.title}</h1>
       <p class="max-w-3xl text-lg leading-8 text-muted">{resource.summary}</p>
       <p class="text-sm text-muted">
-        Parameters are applied in your browser. The values are not sent to an application server.
+        Parameters are applied in your browser. The values are not sent to an application server, and the generated code is never executed by this site.
       </p>
+      {resource.sensitiveWarning && (
+        <p class="rounded-xl border border-amber-300/50 bg-amber-50/70 px-4 py-3 text-sm text-amber-950">
+          <strong>Sensitive output:</strong> {resource.sensitiveWarning}
+        </p>
+      )}
     </header>
 
     <ParameterizedSnippet resource={resource} />
@@ -39,6 +44,28 @@ const { resource } = Astro.props as { resource: SnippetResource };
       <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
         {resource.notes.map((note) => <li>{note}</li>)}
       </ul>
+    </section>
+
+    <section class="rounded-2xl border border-border bg-surface/90 p-6 shadow-sm">
+      <h2 class="font-heading text-2xl font-semibold text-text">Source and review</h2>
+      <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-muted">Source</dt>
+          <dd class="mt-1 text-text">
+            {resource.provenance.sourceUrl ? (
+              <a class="underline decoration-accent/50 underline-offset-4 hover:text-primary" href={resource.provenance.sourceUrl}>
+                {resource.provenance.source}
+              </a>
+            ) : resource.provenance.source}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-muted">Review status</dt>
+          <dd class="mt-1 text-text">
+            {resource.provenance.reviewStatus}, last reviewed {resource.provenance.lastReviewed}
+          </dd>
+        </div>
+      </dl>
     </section>
   </article>
 </BaseLayout>

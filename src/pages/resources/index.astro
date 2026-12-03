@@ -1,6 +1,11 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { copyResources } from "../../data/copy-resources";
 import { snippetResources } from "../../data/resources";
+
+const languages = [...new Set(snippetResources.map((resource) => resource.languageLabel))].sort();
+const safetyLevels = [...new Set(snippetResources.map((resource) => resource.safety))];
+const resourceCount = snippetResources.length + copyResources.length + 2;
 ---
 
 <BaseLayout
@@ -11,41 +16,104 @@ import { snippetResources } from "../../data/resources";
     <p class="text-xs uppercase tracking-wide text-muted">Resources</p>
     <h1 class="font-heading text-4xl font-semibold text-text">Resources</h1>
     <p class="max-w-3xl text-lg leading-8 text-muted">
-      Small, reusable pieces for production work. Use the interactive tools, fill in a code
+      Small, reusable pieces for production work. Use an in-browser tool, fill in a code
       template, or copy a complete reference without rebuilding it from scratch.
     </p>
   </section>
 
-  <section class="mt-10 grid gap-5 md:grid-cols-2">
-    <a class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary" href="/tools">
-      <p class="text-xs uppercase tracking-wide text-muted">Tools</p>
-      <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
-        In-browser engineering tools
-      </h2>
-      <p class="mt-3 text-sm leading-6 text-muted">
-        Format, compare, convert, inspect, and generate common values without sending the input to an application server.
-      </p>
-    </a>
+  <section data-resource-browser class="mt-10 space-y-8">
+    <form data-resource-filters class="grid gap-4 rounded-2xl border border-border bg-surface/90 p-5 shadow-sm md:grid-cols-4">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-text" for="resource-search">Search resources</label>
+        <input
+          id="resource-search"
+          data-resource-search
+          class="mt-2 w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          type="search"
+          placeholder="Title, subject, language, or purpose"
+          autocomplete="off"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-text" for="resource-type">Type</label>
+        <select id="resource-type" data-resource-type class="mt-2 w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text">
+          <option value="">All types</option>
+          <option value="tool">Tool</option>
+          <option value="snippet">Parameterized snippet</option>
+          <option value="template">Copyable template</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-text" for="resource-language">Language</label>
+        <select id="resource-language" data-resource-language class="mt-2 w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text">
+          <option value="">All languages</option>
+          {languages.map((language) => <option value={language.toLowerCase()}>{language}</option>)}
+          <option value="markdown">Markdown</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-text" for="resource-safety">Safety</label>
+        <select id="resource-safety" data-resource-safety class="mt-2 w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text">
+          <option value="">All safety levels</option>
+          {safetyLevels.map((safety) => <option value={safety.toLowerCase()}>{safety}</option>)}
+        </select>
+      </div>
+      <div class="flex items-end md:col-span-3">
+        <button data-resource-reset class="cc-tool-button rounded-lg border border-border px-3 py-2 text-sm font-medium text-text hover:border-primary" type="reset">
+          Clear filters
+        </button>
+      </div>
+    </form>
 
-    <a class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary" href="/resources/natural-writing-guardrails">
-      <p class="text-xs uppercase tracking-wide text-muted">Template</p>
-      <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
-        Natural writing guardrails
-      </h2>
-      <p class="mt-3 text-sm leading-6 text-muted">
-        A complete Markdown guide for reducing generic language and common AI writing patterns.
-      </p>
-    </a>
-  </section>
-
-  <section class="mt-12 space-y-5">
-    <div>
-      <p class="text-xs uppercase tracking-wide text-muted">Parameterized snippets</p>
-      <h2 class="mt-2 font-heading text-3xl font-semibold text-text">Fill in the inputs, then copy the result</h2>
+    <div class="flex items-center justify-between gap-4">
+      <p data-resource-count class="text-sm text-muted">Showing {resourceCount} resources</p>
+      <p class="text-xs text-muted">Filtering stays in your browser.</p>
     </div>
-    <div class="grid gap-5 md:grid-cols-2">
+
+    <div data-resource-grid class="grid gap-5 md:grid-cols-2">
+      <a
+        data-resource-card
+        data-resource-type="tool"
+        data-resource-language="browser"
+        data-resource-safety="local browser processing"
+        data-resource-search="tools browser format compare convert inspect generate engineering"
+        class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary"
+        href="/tools"
+      >
+        <p class="text-xs uppercase tracking-wide text-muted">Tools</p>
+        <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
+          In-browser engineering tools
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-muted">
+          Format, compare, convert, inspect, and generate common values without sending the input to an application server.
+        </p>
+      </a>
+
+      <a
+        data-resource-card
+        data-resource-type="template"
+        data-resource-language="markdown"
+        data-resource-safety="copy only"
+        data-resource-search="natural writing guardrails ai instructions markdown template"
+        class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary"
+        href="/resources/natural-writing-guardrails"
+      >
+        <p class="text-xs uppercase tracking-wide text-muted">Template</p>
+        <h2 class="mt-2 font-heading text-2xl font-semibold text-text group-hover:text-primary">
+          Natural writing guardrails
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-muted">
+          Copy a Markdown guide for reducing generic language and common AI writing patterns.
+        </p>
+      </a>
+
       {snippetResources.map((resource) => (
         <a
+          data-resource-card
+          data-resource-type="snippet"
+          data-resource-language={resource.languageLabel.toLowerCase()}
+          data-resource-safety={resource.safety.toLowerCase()}
+          data-resource-search={[resource.title, resource.summary, resource.category, ...resource.subjects].join(" ").toLowerCase()}
           class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary"
           href={`/resources/${resource.slug}`}
         >
@@ -56,12 +124,92 @@ import { snippetResources } from "../../data/resources";
             <span aria-hidden="true">/</span>
             <span>{resource.safety}</span>
           </div>
-          <h3 class="mt-3 font-heading text-xl font-semibold text-text group-hover:text-primary">
+          <h2 class="mt-3 font-heading text-xl font-semibold text-text group-hover:text-primary">
             {resource.title}
-          </h3>
+          </h2>
+          <p class="mt-3 text-sm leading-6 text-muted">{resource.summary}</p>
+        </a>
+      ))}
+
+      {copyResources.map((resource) => (
+        <a
+          data-resource-card
+          data-resource-type="template"
+          data-resource-language={resource.formatLabel.toLowerCase()}
+          data-resource-safety="copy only"
+          data-resource-search={[resource.title, resource.summary, resource.category, ...resource.subjects].join(" ").toLowerCase()}
+          class="group rounded-2xl border border-border bg-surface/90 p-6 shadow-sm hover:border-primary"
+          href={`/resources/templates/${resource.slug}`}
+        >
+          <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span>Template</span>
+            <span aria-hidden="true">/</span>
+            <span>{resource.category}</span>
+            <span aria-hidden="true">/</span>
+            <span>{resource.formatLabel}</span>
+          </div>
+          <h2 class="mt-3 font-heading text-xl font-semibold text-text group-hover:text-primary">
+            {resource.title}
+          </h2>
           <p class="mt-3 text-sm leading-6 text-muted">{resource.summary}</p>
         </a>
       ))}
     </div>
+
+    <p data-resource-empty class="hidden rounded-2xl border border-border bg-surface/90 p-6 text-sm text-muted">
+      No resources match those filters.
+    </p>
   </section>
 </BaseLayout>
+
+<script>
+  const initializeResourceBrowser = (root) => {
+    if (!(root instanceof HTMLElement) || root.dataset.initialized === "true") return;
+    root.dataset.initialized = "true";
+
+    const form = root.querySelector("[data-resource-filters]");
+    const search = root.querySelector("[data-resource-search]");
+    const type = root.querySelector("[data-resource-type]");
+    const language = root.querySelector("[data-resource-language]");
+    const safety = root.querySelector("[data-resource-safety]");
+    const count = root.querySelector("[data-resource-count]");
+    const empty = root.querySelector("[data-resource-empty]");
+    const cards = [...root.querySelectorAll("[data-resource-card]")];
+
+    if (
+      !(form instanceof HTMLFormElement) ||
+      !(search instanceof HTMLInputElement) ||
+      !(type instanceof HTMLSelectElement) ||
+      !(language instanceof HTMLSelectElement) ||
+      !(safety instanceof HTMLSelectElement) ||
+      !(count instanceof HTMLElement) ||
+      !(empty instanceof HTMLElement)
+    ) return;
+
+    const update = () => {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+
+      for (const card of cards) {
+        if (!(card instanceof HTMLElement)) continue;
+        const matches =
+          (!query || (card.dataset.resourceSearch || "").includes(query)) &&
+          (!type.value || card.dataset.resourceType === type.value) &&
+          (!language.value || card.dataset.resourceLanguage === language.value) &&
+          (!safety.value || card.dataset.resourceSafety === safety.value);
+
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      count.textContent = `Showing ${visible} ${visible === 1 ? "resource" : "resources"}`;
+      empty.classList.toggle("hidden", visible !== 0);
+    };
+
+    form.addEventListener("input", update);
+    form.addEventListener("reset", () => window.setTimeout(update, 0));
+    update();
+  };
+
+  document.querySelectorAll("[data-resource-browser]").forEach(initializeResourceBrowser);
+</script>

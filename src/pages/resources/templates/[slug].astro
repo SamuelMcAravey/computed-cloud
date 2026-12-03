@@ -1,0 +1,50 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import CopyTextResource from "@components/resources/CopyTextResource.astro";
+import { copyResources, type CopyResource } from "../../../data/copy-resources";
+
+export const getStaticPaths = () =>
+  copyResources.map((resource) => ({
+    params: { slug: resource.slug },
+    props: { resource },
+  }));
+
+const { resource } = Astro.props as { resource: CopyResource };
+---
+
+<BaseLayout title={resource.title} description={resource.summary}>
+  <article class="space-y-8">
+    <header class="space-y-4">
+      <a class="text-sm text-muted underline decoration-accent/50 underline-offset-4 hover:text-text" href="/resources">
+        Resources
+      </a>
+      <div class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide text-muted">
+        <span>Template</span>
+        <span aria-hidden="true">/</span>
+        <span>{resource.category}</span>
+        <span aria-hidden="true">/</span>
+        <span>{resource.formatLabel}</span>
+      </div>
+      <h1 class="font-heading text-4xl font-semibold text-text">{resource.title}</h1>
+      <p class="max-w-3xl text-lg leading-8 text-muted">{resource.summary}</p>
+    </header>
+
+    <CopyTextResource content={resource.content} label={resource.formatLabel} showPreview={false} />
+
+    <section class="rounded-2xl border border-border bg-surface/90 p-6 shadow-sm">
+      <h2 class="font-heading text-xl font-semibold text-text">Resource details</h2>
+      <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-muted">Source</dt>
+          <dd class="mt-1 text-text">{resource.provenance.source}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Review status</dt>
+          <dd class="mt-1 text-text">
+            {resource.provenance.reviewStatus}, last reviewed {resource.provenance.lastReviewed}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </article>
+</BaseLayout>

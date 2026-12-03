@@ -43,6 +43,26 @@ test("escapes SQL string values", () => {
   assert.equal(result, "SELECT N'People''s';");
 });
 
+test("escapes PowerShell single-quoted values", () => {
+  const result = renderResourceTemplate(
+    "$path = '{{filePath}}'",
+    [{ id: "filePath", label: "File path", escape: "powershell-single-quoted" }],
+    { filePath: "C:\\People's Files\\tool.exe" },
+  );
+
+  assert.equal(result, "$path = 'C:\\People''s Files\\tool.exe'");
+});
+
+test("removes invalid integer input from generated output", () => {
+  const result = renderResourceTemplate(
+    "SELECT TOP ({{maxResults}}) 1;",
+    [{ id: "maxResults", label: "Maximum rows", escape: "integer" }],
+    { maxResults: "100; DROP TABLE Users" },
+  );
+
+  assert.equal(result, "SELECT TOP () 1;");
+});
+
 test("leaves undeclared tokens visible", () => {
   const result = renderResourceTemplate("SELECT '{{unknown}}';", parameters, {});
   assert.equal(result, "SELECT '{{unknown}}';");
