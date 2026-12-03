@@ -1,0 +1,211 @@
+---
+import {
+  getDefaultValues,
+  renderResourceTemplate,
+} from "@utils/render-resource-template.mjs";
+import type { SnippetResource } from "../../data/resources";
+
+export interface Props {
+  resource: SnippetResource;
+}
+
+const { resource } = Astro.props;
+const initialValues = getDefaultValues(resource.parameters);
+const initialOutput = renderResourceTemplate(
+  resource.template,
+  resource.parameters,
+  initialValues,
+);
+const serializedResource = JSON.stringify(resource).replaceAll("<", "\\u003c");
+---
+
+<section data-parameterized-snippet class="space-y-6">
+  <script type="application/json" data-snippet-config set:html={serializedResource}></script>
+
+  <div class="grid gap-6 lg:grid-cols-[minmax(240px,0.7fr)_minmax(0,1.3fr)]">
+    <form data-snippet-form class="rounded-2xl border border-border bg-surface/90 p-5 shadow-sm">
+      <div class="space-y-1">
+        <h2 class="font-heading text-xl font-semibold text-text">Parameters</h2>
+        <p class="text-sm text-muted">Change a value to update the generated output.</p>
+      </div>
+
+      <div class="mt-5 space-y-5">
+        {resource.parameters.map((parameter) => (
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-text" for={`${resource.slug}-${parameter.id}`}>
+              {parameter.label}
+              {parameter.required && <span class="text-muted"> *</span>}
+              {parameter.sensitive && <span class="ml-2 text-xs font-normal text-muted">Sensitive</span>}
+            </label>
+            {parameter.description && <p class="text-xs leading-5 text-muted">{parameter.description}</p>}
+            {parameter.options ? (
+              <select
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                required={parameter.required}
+              >
+                {parameter.options.map((option) => (
+                  <option value={option.value} selected={option.value === parameter.defaultValue}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : parameter.type === "multiline" ? (
+              <textarea
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="min-h-28 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder={parameter.placeholder}
+                required={parameter.required}
+                autocomplete="off"
+                spellcheck="false"
+              >{parameter.defaultValue ?? ""}</textarea>
+            ) : (
+              <input
+                id={`${resource.slug}-${parameter.id}`}
+                name={parameter.id}
+                data-snippet-parameter={parameter.id}
+                class="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-text shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                type={parameter.type === "integer" ? "number" : "text"}
+                value={parameter.defaultValue ?? ""}
+                placeholder={parameter.placeholder}
+                required={parameter.required}
+                autocomplete="off"
+                spellcheck="false"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+
+      <button
+        data-snippet-reset
+        class="cc-tool-button mt-6 rounded-lg border border-border px-3 py-2 text-sm font-medium text-text hover:border-primary"
+        type="reset"
+      >
+        Reset values
+      </button>
+    </form>
+
+    <div class="min-w-0 rounded-2xl border border-border bg-surface/90 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wide text-muted">Generated output</p>
+          <p class="mt-1 text-sm text-muted">Review the target and command before running it.</p>
+        </div>
+        <button
+          data-snippet-copy
+          class="cc-tool-button rounded-lg border border-border px-3 py-2 text-sm font-medium text-text hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+        >
+          Copy {resource.languageLabel}
+        </button>
+      </div>
+
+      <div class="cc-generated-code mt-4">
+        <div class="cc-generated-code__header">
+          <span>{resource.languageLabel}</span>
+          <span>{resource.safety}</span>
+        </div>
+        <pre tabindex="0"><code class={`language-${resource.language}`} data-snippet-output>{initialOutput}</code></pre>
+      </div>
+      <p data-snippet-status class="mt-3 min-h-5 text-xs text-muted" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    findMissingRequiredParameters,
+    getDefaultValues,
+    renderResourceTemplate,
+  } from "../../utils/render-resource-template.mjs";
+
+  const initializeSnippet = (root) => {
+    if (!(root instanceof HTMLElement) || root.dataset.initialized === "true") return;
+    root.dataset.initialized = "true";
+
+    const configElement = root.querySelector("[data-snippet-config]");
+    const form = root.querySelector("[data-snippet-form]");
+    const output = root.querySelector("[data-snippet-output]");
+    const copyButton = root.querySelector("[data-snippet-copy]");
+    const status = root.querySelector("[data-snippet-status]");
+
+    if (
+      !(configElement instanceof HTMLScriptElement) ||
+      !(form instanceof HTMLFormElement) ||
+      !(output instanceof HTMLElement) ||
+      !(copyButton instanceof HTMLButtonElement) ||
+      !(status instanceof HTMLElement)
+    ) return;
+
+    const resource = JSON.parse(configElement.textContent || "{}");
+    const defaults = getDefaultValues(resource.parameters);
+
+    const readValues = () =>
+      Object.fromEntries(
+        resource.parameters.map((parameter) => {
+          const input = form.elements.namedItem(parameter.id);
+          return [
+            parameter.id,
+            input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement
+              ? input.value
+              : "",
+          ];
+        }),
+      );
+
+    const update = () => {
+      const values = readValues();
+      const missing = findMissingRequiredParameters(resource.parameters, values);
+      output.textContent = renderResourceTemplate(resource.template, resource.parameters, values);
+      copyButton.disabled = missing.length > 0;
+      status.textContent = missing.length > 0
+        ? `Required: ${missing.join(", ")}`
+        : "";
+    };
+
+    form.addEventListener("input", update);
+    form.addEventListener("reset", () => {
+      window.setTimeout(() => {
+        for (const parameter of resource.parameters) {
+          const input = form.elements.namedItem(parameter.id);
+          if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement) {
+            input.value = defaults[parameter.id] ?? "";
+          }
+        }
+        update();
+        status.textContent = "Values reset.";
+      }, 0);
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const text = output.textContent || "";
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.append(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+      }
+
+      copyButton.setAttribute("data-copied", "true");
+      status.textContent = `${resource.languageLabel} copied.`;
+      window.setTimeout(() => copyButton.removeAttribute("data-copied"), 1200);
+    });
+
+    update();
+  };
+
+  document.querySelectorAll("[data-parameterized-snippet]").forEach(initializeSnippet);
+</script>

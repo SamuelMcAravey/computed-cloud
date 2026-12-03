@@ -565,3 +565,39 @@ pre.mermaid[data-processed] {
   top: 50%;
   transform: translateY(-50%);
 }
+
+.cc-generated-code {
+  overflow: hidden;
+  border: 1px solid rgb(var(--cc-border));
+  border-radius: 0.85rem;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.cc-generated-code__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgb(148 163 184 / 0.22);
+  padding: 0.65rem 1rem;
+  color: rgb(203 213 225);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cc-generated-code pre {
+  max-height: 42rem;
+  margin: 0;
+  overflow: auto;
+  padding: 1rem;
+  font-family: var(--cc-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.cc-generated-code code {
+  font-family: inherit;
+}
