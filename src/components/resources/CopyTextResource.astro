@@ -3,9 +3,10 @@ export interface Props {
   content: string;
   label: string;
   language?: string;
+  showPreview?: boolean;
 }
 
-const { content, label, language = "markdown" } = Astro.props;
+const { content, label, language = "markdown", showPreview = true } = Astro.props;
 ---
 
 <section data-copy-text-resource class="rounded-2xl border border-border bg-surface/90 p-5 shadow-sm">
@@ -22,13 +23,19 @@ const { content, label, language = "markdown" } = Astro.props;
       Copy {label}
     </button>
   </div>
-  <div class="cc-generated-code mt-4">
-    <div class="cc-generated-code__header">
-      <span>{language}</span>
-      <span>Plain text</span>
+  {
+    showPreview ? (
+      <div class="cc-generated-code mt-4">
+        <div class="cc-generated-code__header">
+          <span>{language}</span>
+          <span>Plain text</span>
+        </div>
+        <pre class="max-h-[42rem]" tabindex="0"><code data-copy-resource-content>{content}</code></pre>
     </div>
-    <pre class="max-h-[42rem]" tabindex="0"><code data-copy-resource-content>{content}</code></pre>
-  </div>
+    ) : (
+      <textarea data-copy-resource-content hidden>{content}</textarea>
+    )
+  }
   <p data-copy-resource-status class="mt-3 min-h-5 text-xs text-muted" aria-live="polite"></p>
 </section>
 
