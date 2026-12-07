@@ -31,7 +31,7 @@ const { content, label, language = "markdown", showPreview = true } = Astro.prop
           <span>Plain text</span>
         </div>
         <pre class="max-h-[42rem]" tabindex="0"><code data-copy-resource-content>{content}</code></pre>
-    </div>
+      </div>
     ) : (
       <textarea data-copy-resource-content hidden>{content}</textarea>
     )

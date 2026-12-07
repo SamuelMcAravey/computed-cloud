@@ -1,10 +1,30 @@
 const TOKEN_PATTERN = /\{\{\s*([A-Za-z][A-Za-z0-9_-]*)\s*\}\}/g;
+const CONDITIONAL_PATTERN =
+  /\{\{#if\s+([A-Za-z][A-Za-z0-9_-]*)(?::([^}]+))?\s*\}\}([\s\S]*?)\{\{\/if\}\}/g;
+
+const quoteSqlIdentifier = (value) =>
+  value
+    .trim()
+    .split(".")
+    .filter(Boolean)
+    .map((part) => "[" + part.replaceAll("]", "]]") + "]")
+    .join(".");
 
 const escapeValue = (value, mode) => {
   switch (mode) {
     case "sql-string":
     case "powershell-single-quoted":
       return value.replaceAll("'", "''");
+    case "shell-single-quoted":
+      return value.replaceAll("'", "'\"'\"'");
+    case "sql-identifier":
+      return quoteSqlIdentifier(value);
+    case "sql-identifier-list":
+      return value
+        .split(",")
+        .map(quoteSqlIdentifier)
+        .filter(Boolean)
+        .join(", ");
     case "integer":
       return /^-?\d+$/.test(value.trim()) ? value.trim() : "";
     default:
@@ -22,7 +42,20 @@ export const renderResourceTemplate = (template, parameters = [], values = {}) =
     parameters.map((parameter) => [parameter.id, parameter]),
   );
 
-  return template.replace(TOKEN_PATTERN, (token, parameterId) => {
+  const withConditionals = template.replace(
+    CONDITIONAL_PATTERN,
+    (_block, parameterId, expectedValue, body) => {
+      const rawValue = String(
+        values[parameterId] ?? parameterById.get(parameterId)?.defaultValue ?? "",
+      );
+      const include = expectedValue === undefined
+        ? rawValue.trim().length > 0
+        : rawValue === expectedValue.trim();
+      return include ? body : "";
+    },
+  );
+
+  return withConditionals.replace(TOKEN_PATTERN, (token, parameterId) => {
     const parameter = parameterById.get(parameterId);
     if (!parameter) return token;
 
