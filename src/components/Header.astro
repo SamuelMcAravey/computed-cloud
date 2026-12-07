@@ -57,11 +57,11 @@ const currentPath = Astro.url.pathname;
           RSS
         </a>
         <a
-          class={currentPath.startsWith("/tools") ? "text-text" : ""}
-          aria-current={currentPath.startsWith("/tools") ? "page" : undefined}
-          href="/tools"
+          class={currentPath.startsWith("/resources") || currentPath.startsWith("/tools") ? "text-text" : ""}
+          aria-current={currentPath.startsWith("/resources") || currentPath.startsWith("/tools") ? "page" : undefined}
+          href="/resources"
         >
-          Tools
+          Resources
         </a>
         <a
           class={currentPath === "/about" ? "text-text" : ""}
@@ -72,13 +72,13 @@ const currentPath = Astro.url.pathname;
         </a>
       </nav>
       <form class="flex items-center" action="/search" method="get" role="search">
-        <label class="sr-only" for="site-search">Search posts</label>
+        <label class="sr-only" for="site-search">Search site</label>
         <input
           id="site-search"
           class="w-full rounded-full border border-border bg-surface/90 px-4 py-2 text-sm text-text shadow-sm lg:w-64"
           type="search"
           name="q"
-          placeholder="Search posts"
+          placeholder="Search site"
           autocomplete="off"
         />
       </form>
